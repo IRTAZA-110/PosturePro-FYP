@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vscode/*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.cache/
+coverage/
+build/

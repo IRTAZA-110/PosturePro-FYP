@@ -1,0 +1,58 @@
+services:
+  # Frontend - Static Site
+  - type: web
+    name: posturepro-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_SOCKET_URL
+        sync: false
+      - key: VITE_AI_URL
+        sync: false
+
+  # Backend - Node.js API
+  - type: web
+    name: posturepro-backend
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm install --include=dev --prefix frontend && npm install --prefix backend && npm run build --prefix frontend
+    startCommand: cd backend && node server.js
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        sync: false
+
+  # AI Service - FastAPI
+  - type: web
+    name: posturepro-ai
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: cd fastapi_backend && pip install -r requirements.txt
+    startCommand: cd fastapi_backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: BACKEND_URL
+        sync: false
